@@ -3,6 +3,7 @@ import Home from "./pages/Home.jsx";
 import ArmorDetail from "./pages/ArmorDetail.jsx";
 import ProgressPage from "./pages/ProgressPage.jsx";
 import { character } from "./data/character.js";
+import { craftProjects } from "./data/progress.js";
 import "./styles/global.css";
 
 export default function App() {
@@ -14,7 +15,9 @@ export default function App() {
     return () => window.removeEventListener("hashchange", updateRoute);
   }, []);
 
-  if (hash === "#progreso") return <ProgressPage />;
+  const projectSlug = hash.match(/^#objeto\/(.+)$/)?.[1];
+  const project = craftProjects.find((item) => item.id === projectSlug);
+  if (hash === "#progreso" || project) return <ProgressPage project={project} />;
 
   const armorSlug = hash.match(/^#armadura\/(.+)$/)?.[1];
   const armor = character.classes.find((item) => item.slug === armorSlug);

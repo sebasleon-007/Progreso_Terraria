@@ -8,6 +8,16 @@
 @media(max-width:680px){.craft-grid,.boss-grid{grid-template-columns:1fr}.progress-intro{padding-top:32px}.progress-card{padding:15px}.site-header nav{gap:12px;overflow-x:auto}.site-header nav a{white-space:nowrap;font-size:.74rem}}.recipe-group{margin-top:7px}.recipe-group h4{margin:0 0 5px;padding-left:9px;color:#b9a2d8;font-size:.77rem;font-weight:500}.craft-title,.recipe-title,.recipe-subtitle{display:flex;align-items:center;gap:8px}.craft-title img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}.recipe-title{margin:0 0 9px;color:#eeeaf5;font-size:.88rem}.recipe-title img,.recipe-subtitle img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}.recipe-subtitle{margin:0 0 5px;padding-left:9px;color:#b9a2d8;font-size:.77rem;font-weight:500}.item-sprite{flex:none;width:28px;height:28px;object-fit:contain;image-rendering:pixelated}.check-item{min-height:42px}.check-item span{flex:1}.check-item.is-checked .item-sprite{filter:drop-shadow(0 0 4px #a8d1ad66)}
 .craft-grid{grid-template-columns:1fr}
 .craft-grid>.progress-card{min-width:0}
+.craft-project-card{padding:0;overflow:hidden}
+.craft-project-link{display:flex;align-items:center;gap:14px;padding:14px 16px;color:inherit;text-decoration:none;transition:background-color .15s}
+.craft-project-link:hover{background:#211b2b}
+.craft-project-link:focus-visible{background:#211b2b;outline:2px solid #a98ae2;outline-offset:-2px}
+.craft-project-image{flex:none;width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+.craft-project-info{flex:1;min-width:0}
+.craft-project-info h2{margin:0}
+.craft-project-info p{margin:5px 0 0;color:var(--muted);font-size:.77rem}
+.craft-project-link .progress-summary{flex:none}
+.craft-detail-card{min-width:0}
 .recipe-map{min-width:0;max-width:100%;overflow-x:auto;padding:18px 4px 10px;scrollbar-color:#514265 #211b2b;scrollbar-width:thin}
 .recipe-root-node,.recipe-node-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:152px;min-height:88px;margin-inline:auto;padding:10px;border:1px solid #55446f;border-radius:7px;background:#211b2b;color:#eeeaf5;text-align:center}
 .recipe-root-node{width:190px;min-height:96px;border-color:#8566aa;background:#292136;color:#f5efff}
