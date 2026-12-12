@@ -1,0 +1,227 @@
+import React, { useEffect, useState } from "react";
+import Navbar from "../components/organisms/Navbar.jsx";
+import Footer from "../components/organisms/Footer.jsx";
+import SectionHeading from "../components/atoms/SectionHeading.jsx";
+import { bossGroups, craftProjects } from "../data/progress.js";
+
+const STORAGE_KEY = "terraria-character-progress-v1";
+
+function CheckItem({ id, item, checked, onChange, optional = false, tree = false, boss = false }) {
+  const control = (
+    <label className={`check-item${checked ? " is-checked" : ""}${tree ? " tree-item" : ""}`}>
+      <input type="checkbox" checked={Boolean(checked)} onChange={() => onChange(id)} />
+      {item.image && <img className={`item-sprite${boss ? " boss-sprite" : ""}`} src={item.image} alt="" loading="lazy" />}
+      {item.images?.map((image) => <img className="item-sprite boss-sprite" key={image} src={image} alt="" loading="lazy" />)}
+      <span>{item.name}</span>
+      {optional && <small>Opcional</small>}
+    </label>
+  );
+
+  if (!tree || !item.info) return control;
+
+  return (
+    <div className="tree-item-wrap">
+      {control}
+      <details className="item-hint">
+        <summary>¿Dónde se consigue?</summary>
+        <p>{item.info}</p>
+      </details>
+    </div>
+  );
+}
+
+function ProgressBar({ done, total }) {
+  const percentage = total ? Math.round((done / total) * 100) : 0;
+  return (
+    <div className="progress-summary">
+      <div className="progress-track" role="progressbar" aria-label="Progreso" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
+        <span style={{ width: `${percentage}%` }} />
+      </div>
+      <span>{done}/{total}</span>
+    </div>
+  );
+}
+
+function getNodeUnits(node, projectId) {
+  if (node.type === "item") {
+    return [{ id: `craft-${projectId}-${node.progressId ?? node.id}` }];
+  }
+  if (node.type === "choice") {
+    return [{
+      id: `craft-${projectId}-${node.id}`,
+      choiceIds: node.options.map((option) => `craft-${projectId}-${node.id}-${option.id}`),
+    }];
+  }
+  return [
+    { id: `craft-${projectId}-${node.progressId ?? node.id}` },
+    ...node.ingredients.flatMap((ingredient) => getNodeUnits(ingredient, projectId)),
+  ];
+}
+
+function getProjectUnits(project) {
+  return project.ingredients.flatMap((ingredient) => getNodeUnits(ingredient, project.id));
+}
+
+function RecipeBranch({ node, projectId, checked, toggle, chooseAlternative }) {
+  if (node.type === "item") {
+    const id = `craft-${projectId}-${node.progressId ?? node.id}`;
+    return (
+      <div className="recipe-branch">
+        <CheckItem id={id} item={node} checked={checked[id]} onChange={toggle} tree />
+      </div>
+    );
+  }
+
+  if (node.type === "choice") {
+    return (
+      <div className="recipe-branch recipe-choice-branch">
+        <div className="recipe-choice">
+          <strong>{node.name}</strong>
+          <div className="recipe-children recipe-choice-options">
+            {node.options.map((option) => {
+              const id = `craft-${projectId}-${node.id}-${option.id}`;
+              return (
+                <div className="recipe-branch" key={option.id}>
+                  <CheckItem
+                    id={id}
+                    item={option}
+                    checked={checked[id]}
+                    onChange={() => chooseAlternative(node, projectId, id)}
+                    tree
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const id = `craft-${projectId}-${node.progressId ?? node.id}`;
+  const isChecked = Boolean(checked[id]);
+  return (
+    <div className="recipe-branch">
+      <div className="recipe-node">
+        <label className={`recipe-node-card${isChecked ? " is-checked" : ""}`}>
+          <input
+            type="checkbox"
+            checked={isChecked}
+            onChange={() => toggle(id)}
+            aria-label={`Marcar ${node.name}`}
+          />
+          <img src={node.image} alt="" loading="lazy" />
+          <span>{node.name}</span>
+        </label>
+        <details className="recipe-hint">
+          <summary>¿Cómo se hace?</summary>
+          <p>{node.info}</p>
+        </details>
+        <div className="recipe-children">
+          {node.ingredients.map((ingredient) => (
+            <RecipeBranch
+              key={ingredient.id}
+              node={ingredient}
+              projectId={projectId}
+              checked={checked}
+              toggle={toggle}
+              chooseAlternative={chooseAlternative}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ProgressPage() {
+  const [checked, setChecked] = useState(() => {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : {};
+  });
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+  }, [checked]);
+
+  const toggle = (id) => setChecked((current) => ({ ...current, [id]: !current[id] }));
+  const chooseAlternative = (choice, projectId, chosenId) => {
+    const choiceIds = choice.options.map((option) => `craft-${projectId}-${choice.id}-${option.id}`);
+    setChecked((current) => ({
+      ...current,
+      ...Object.fromEntries(choiceIds.map((id) => [id, id === chosenId && !current[id]])),
+    }));
+  };
+  const allBosses = bossGroups.flatMap((group) => group.bosses);
+  const completedBosses = allBosses.filter((boss) => checked[`boss-${boss.id}`]).length;
+
+  return (
+    <>
+      <Navbar />
+      <main className="container progress-page">
+        <header className="progress-intro"><h1>Progreso</h1></header>
+
+        <section className="progress-section" aria-labelledby="craft-title">
+          <SectionHeading title="Objetos por fabricar" />
+          <div className="craft-grid">
+            {craftProjects.map((project) => {
+              const units = getProjectUnits(project);
+              const done = units.filter((unit) => unit.choiceIds ? unit.choiceIds.some((id) => checked[id]) : checked[unit.id]).length;
+              const chooseProjectAlternative = (choice, projectId, optionId) =>
+                chooseAlternative(choice, projectId, optionId);
+              return (
+                <article className="progress-card" key={project.id}>
+                  <div className="progress-card-heading">
+                    <h2 className="craft-title"><img src={project.image} alt="" />{project.name}</h2>
+                    <ProgressBar done={done} total={units.length} />
+                  </div>
+                  <div className="recipe-map" role="group" aria-label={`Receta de ${project.name}`}>
+                    <div className="recipe-root-node">
+                      <img src={project.image} alt="" />
+                      <strong>{project.name}</strong>
+                      <details className="recipe-hint">
+                        <summary>¿Cómo se hace?</summary>
+                        <p>{project.info}</p>
+                      </details>
+                    </div>
+                    <div className="recipe-children">
+                      {project.ingredients.map((ingredient) => (
+                        <RecipeBranch
+                          key={ingredient.id}
+                          node={ingredient}
+                          projectId={project.id}
+                          checked={checked}
+                          toggle={toggle}
+                          chooseAlternative={chooseProjectAlternative}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="progress-section" aria-labelledby="boss-title">
+          <SectionHeading title="Progreso de jefes" />
+          <ProgressBar done={completedBosses} total={allBosses.length} />
+          <div className="boss-grid">
+            {bossGroups.map((group) => (
+              <article className="progress-card" key={group.name}>
+                <h2>{group.name}</h2>
+                <div className="check-list">
+                  {group.bosses.map((boss) => {
+                    const id = `boss-${boss.id}`;
+                    return <CheckItem key={id} id={id} item={boss} checked={checked[id]} onChange={toggle} optional={boss.optional} boss />;
+                  })}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
