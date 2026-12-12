@@ -58,13 +58,26 @@
 .recipe-hint p{width:160px}
 @media(max-width:680px){.tree-item-wrap{width:116px}}
 .boss-sprite{width:28px;height:28px}
-.recipe-map{overflow-x:visible}
-.recipe-children{width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-start}
+.progress-page.craft-detail-page{width:min(1440px,calc(100% - 48px))}
+.recipe-map{overflow:visible;padding:22px 4px 16px}
+.recipe-children{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:stretch;justify-items:center;gap:28px;width:100%;min-width:0;padding:18px 0 0 24px;border-left:2px solid #765d96}
 .recipe-children::before,.recipe-children::after,.recipe-branch::before,.recipe-root-node::after{display:none}
-.recipe-root-node+.recipe-children{margin-top:14px;padding-top:0}
-.recipe-node>.recipe-children,.recipe-choice>.recipe-children{margin-top:12px}
-.recipe-branch{flex:1 1 140px;min-width:120px;max-width:100%;padding:0 0 0 8px;border-left:1px solid #59476f}
-.recipe-choice{width:100%;min-width:0}
-.recipe-node-card{width:min(152px,100%)}
-.tree-item-wrap{width:100%;max-width:128px}
-.tree-item{width:100%;max-width:128px}
+.recipe-root-node+.recipe-relation-label{margin-top:24px}
+.recipe-root-relation{margin:18px 0 0;padding-left:12px}
+.recipe-root-relation+.recipe-children{margin-top:12px;padding:18px 0 0;border-top:2px solid #8566aa;border-left:0}
+.recipe-node>.recipe-children,.recipe-choice>.recipe-children{margin-top:14px}
+.recipe-node>.recipe-relation-label{margin-top:14px}
+.recipe-branch{min-width:0;max-width:100%;padding:0}
+.recipe-relation-label{margin:0;color:#cbb6ec;font-size:.78rem;font-weight:600;letter-spacing:.02em}
+.recipe-node-card{width:100%;max-width:240px;min-height:108px}
+.tree-item-wrap{width:100%;max-width:240px;align-items:stretch}
+.tree-item{width:100%;max-width:240px;min-height:100px}
+.recipe-choice{width:100%;max-width:460px;min-width:0;padding:14px}
+.recipe-choice-options{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px}
+@media(max-width:680px){
+  .progress-page.craft-detail-page{width:calc(100% - 32px)}
+  .recipe-map{padding-inline:0}
+  .recipe-children{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:20px;padding-left:16px}
+  .recipe-root-relation{margin-top:18px}
+  .recipe-choice-options{grid-template-columns:1fr}
+}

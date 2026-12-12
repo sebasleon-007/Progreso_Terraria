@@ -117,6 +117,7 @@ function RecipeBranch({ node, projectId, checked, toggle, chooseAlternative }) {
           <summary>¿Cómo se hace?</summary>
           <p>{node.info}</p>
         </details>
+        {node.ingredients.length > 0 && <p className="recipe-relation-label">Se fabrica con:</p>}
         <div className="recipe-children">
           {node.ingredients.map((ingredient) => (
             <RecipeBranch
@@ -162,7 +163,7 @@ export default function ProgressPage({ project: selectedProject = null }) {
   return (
     <>
       <Navbar />
-      <main className="container progress-page">
+      <main className={`container progress-page${selectedProject ? " craft-detail-page" : ""}`}>
         <header className="progress-intro">
           {selectedProject ? (
             <>
@@ -189,6 +190,7 @@ export default function ProgressPage({ project: selectedProject = null }) {
                     <p>{selectedProject.info}</p>
                   </details>
                 </div>
+                <p className="recipe-relation-label recipe-root-relation">Para fabricarlo necesitas:</p>
                 <div className="recipe-children">
                   {selectedProject.ingredients.map((ingredient) => (
                     <RecipeBranch
