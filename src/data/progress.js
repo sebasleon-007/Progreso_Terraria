@@ -1,5 +1,5 @@
-const sprite = (file) => `/images/items/${file}.png`;
-const bossSprite = (file) => `/images/bosses/${file}.png`;
+const sprite = (file) => `${import.meta.env.BASE_URL}images/items/${file}.png`;
+const bossSprite = (file) => `${import.meta.env.BASE_URL}images/bosses/${file}.png`;
 const item = (id, name, file) => ({ id, name, image: sprite(file) });
 const recipe = (
   id,
