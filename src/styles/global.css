@@ -58,3 +58,13 @@
 .recipe-hint p{width:160px}
 @media(max-width:680px){.tree-item-wrap{width:116px}}
 .boss-sprite{width:28px;height:28px}
+.recipe-map{overflow-x:visible}
+.recipe-children{width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-start}
+.recipe-children::before,.recipe-children::after,.recipe-branch::before,.recipe-root-node::after{display:none}
+.recipe-root-node+.recipe-children{margin-top:14px;padding-top:0}
+.recipe-node>.recipe-children,.recipe-choice>.recipe-children{margin-top:12px}
+.recipe-branch{flex:1 1 140px;min-width:120px;max-width:100%;padding:0 0 0 8px;border-left:1px solid #59476f}
+.recipe-choice{width:100%;min-width:0}
+.recipe-node-card{width:min(152px,100%)}
+.tree-item-wrap{width:100%;max-width:128px}
+.tree-item{width:100%;max-width:128px}
